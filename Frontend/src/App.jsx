@@ -1,33 +1,69 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { CheckCircle2 } from "lucide-react";
 
 import Layout from "./Components/Layout/Layout";
 import ThemeToggle from "./Components/Layout/ThemeToggle";
 import LoadingSpinner from "./Components/Common/LoadingSpinner";
 import { ErrorBoundary, OfflineBanner } from "./Components/Common/NetworkErrorBoundary";
 
+// Home is imported normally (NOT lazy) so the landing page renders as soon as
+// the main bundle loads, with no extra network round trip.
+import Home from "./Components/Home/Home";
+
+// Page loaders. Keeping the loader functions lets us preload the chunks
+// in the background, so clicking a page doesn't wait on a download.
+const loadRegister = () => import("./Components/Pages/RegisterPage");
+const loadLogin = () => import("./Components/Pages/LoginPage");
+const loadVerifyOTP = () => import("./Components/Pages/VerifyOTP");
+const loadForgotPassword = () => import("./Components/Pages/ForgotPage");
+const loadProfilePage = () => import("./Components/Pages/ProfilePage");
+const loadDashboard = () => import("./Components/Pages/Dashboard");
+const loadChangePassword = () => import("./Components/Pages/ChangePassword");
+const loadResetPassword = () => import("./Components/Pages/ResetPassword");
+const loadResendOtp = () => import("./Components/Pages/ResendOtp");
+const loadTour = () => import("./Components/Pages/Tour");
+const loadBirthday = () => import("./Components/Pages/Birthday");
+const loadEvent = () => import("./Components/Pages/Event");
+const loadCorporateParty = () => import("./Components/Pages/CorporateParty");
+const loadNotification = () => import("./Components/Pages/Notification");
+const loadAbout = () => import("./Components/Pages/AboutUs");
+const loadPrivacyPolicy = () => import("./Components/Pages/PrivacyPolicy");
+const loadTermCondition = () => import("./Components/Pages/TermCondition");
+const loadHelpdesk = () => import("./CustomerServices/HelpDesk");
+
 // Lazy Loaded Pages
-const Home = lazy(() => import("./Components/Home/Home"));
-const Register = lazy(() => import("./Components/Pages/RegisterPage"));
-const Login = lazy(() => import("./Components/Pages/LoginPage"));
-const VerifyOTP = lazy(() => import("./Components/Pages/VerifyOTP"));
-const ForgotPassword = lazy(() => import("./Components/Pages/ForgotPage"));
-const ProfilePage = lazy(() => import("./Components/Pages/ProfilePage"));
-const Dashboard = lazy(() => import("./Components/Pages/Dashboard"));
-const ChangePassword = lazy(() => import("./Components/Pages/ChangePassword"));
-const ResetPassword = lazy(() => import("./Components/Pages/ResetPassword"));
-const ResendOtp = lazy(() => import("./Components/Pages/ResendOtp"));
-const Tour = lazy(() => import("./Components/Pages/Tour"));
-const Birthday = lazy(() => import("./Components/Pages/Birthday"));
-const Event = lazy(() => import("./Components/Pages/Event"));
-const CorporateParty = lazy(() => import("./Components/Pages/CorporateParty"));
-const Notification = lazy(() => import("./Components/Pages/Notification"));
-const About = lazy(() => import("./Components/Pages/AboutUs"));
-const PrivacyPolicy = lazy(() => import("./Components/Pages/PrivacyPolicy"));
-const TermCondition = lazy(() => import("./Components/Pages/TermCondition"));
-const Helpdesk = lazy(() => import("./CustomerServices/HelpDesk"));
+const Register = lazy(loadRegister);
+const Login = lazy(loadLogin);
+const VerifyOTP = lazy(loadVerifyOTP);
+const ForgotPassword = lazy(loadForgotPassword);
+const ProfilePage = lazy(loadProfilePage);
+const Dashboard = lazy(loadDashboard);
+const ChangePassword = lazy(loadChangePassword);
+const ResetPassword = lazy(loadResetPassword);
+const ResendOtp = lazy(loadResendOtp);
+const Tour = lazy(loadTour);
+const Birthday = lazy(loadBirthday);
+const Event = lazy(loadEvent);
+const CorporateParty = lazy(loadCorporateParty);
+const Notification = lazy(loadNotification);
+const About = lazy(loadAbout);
+const PrivacyPolicy = lazy(loadPrivacyPolicy);
+const TermCondition = lazy(loadTermCondition);
+const Helpdesk = lazy(loadHelpdesk);
+
+// Pages users are most likely to open next, in priority order.
+const PRELOAD_LOADERS = [
+  loadTour,
+  loadBirthday,
+  loadEvent,
+  loadHelpdesk,
+  loadLogin,
+  loadRegister,
+  loadProfilePage,
+  loadNotification,
+  loadCorporateParty,
+];
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("userToken");
@@ -42,6 +78,57 @@ const PublicRoute = ({ children }) => {
 };
 
 function App() {
+  // After the first paint, quietly download the other page chunks one by one
+  // while the browser is idle. Skipped on data-saver / very slow connections.
+  useEffect(() => {
+    const connection = navigator.connection;
+
+    if (
+      connection?.saveData ||
+      /(^|-)2g$/.test(connection?.effectiveType || "")
+    ) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    let handle = 0;
+    let index = 0;
+
+    const schedule = (fn) => {
+      if ("requestIdleCallback" in window) {
+        handle = window.requestIdleCallback(fn, { timeout: 4000 });
+      } else {
+        handle = window.setTimeout(fn, 1500);
+      }
+    };
+
+    const next = () => {
+      if (cancelled || index >= PRELOAD_LOADERS.length) return;
+
+      PRELOAD_LOADERS[index]().catch(() => { });
+      index += 1;
+
+      schedule(next);
+    };
+
+    // Wait for the page to finish loading before starting.
+    const start = () => schedule(next);
+
+    if (document.readyState === "complete") {
+      start();
+    } else {
+      window.addEventListener("load", start, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", start);
+
+      if ("cancelIdleCallback" in window) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, []);
+
   return (
     <ErrorBoundary>
       {/* Top Banner when user loses connection */}
@@ -94,7 +181,7 @@ function App() {
           <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
           <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
           <Route path="/resend-otp" element={<PublicRoute><ResendOtp /></PublicRoute>} />
-          <Route path="/support" element={<ProtectedRoute><Helpdesk /></ProtectedRoute>} />
+          <Route path="/support" element={<PublicRoute><Helpdesk /></PublicRoute>} />
           <Route path="/about" element={<About />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermCondition />} />

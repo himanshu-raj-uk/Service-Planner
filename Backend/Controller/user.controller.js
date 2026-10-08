@@ -60,8 +60,6 @@ const register = async (req, res, next) => {
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    console.log("REGISTER OTP:", otp);
-
     const hashOtp = await bcrypt.hash(otp, 10);
 
     await PendingUser.deleteOne({
@@ -129,15 +127,8 @@ const register = async (req, res, next) => {
 
         emailSent = true;
 
-        console.log(`Registration email sent on attempt ${attempt}`);
-
         break;
       } catch (emailError) {
-        console.error(
-          `Registration email attempt ${attempt} failed:`,
-          emailError.message,
-        );
-
         if (attempt < 2) {
           await new Promise((resolve) => setTimeout(resolve, 2000));
         }

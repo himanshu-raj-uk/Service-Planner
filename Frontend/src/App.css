@@ -38,7 +38,8 @@ html.dark {
     sans-serif;
 
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  /* "auto" = browser default; optimizeLegibility forces slower text shaping on every text run */
+  text-rendering: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
@@ -85,8 +86,6 @@ html.dark {
 html.dark {
   color-scheme: dark;
 
-  /* ---------- Dark Theme ---------- */
-
   --app-bg: #0f172a;
   --app-bg-secondary: #111827;
   --app-bg-tertiary: #1e293b;
@@ -120,15 +119,7 @@ html.dark {
 }
 
 /* =========================================================
-   GLOBAL BOX SIZING
-========================================================= */
-
-* {
-  box-sizing: border-box;
-}
-
-/* =========================================================
-   HTML
+   HTML / BODY / ROOT
 ========================================================= */
 
 html {
@@ -144,10 +135,6 @@ html {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-
-/* =========================================================
-   BODY
-========================================================= */
 
 body {
   margin: 0;
@@ -165,10 +152,6 @@ body {
     color 250ms ease;
 }
 
-/* =========================================================
-   ROOT
-========================================================= */
-
 #root {
   width: 100%;
   min-height: 100vh;
@@ -178,25 +161,10 @@ body {
   transition: background-color 250ms ease;
 }
 
-/* =========================================================
-   FORM ELEMENTS
-========================================================= */
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
-
-/* =========================================================
-   IMAGES / SVG
-========================================================= */
 
 img,
 svg {
@@ -204,8 +172,21 @@ svg {
   max-width: 100%;
 }
 
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(90deg, var(--page-pattern-color) 1px, transparent 1px),
+    linear-gradient(0deg, var(--page-pattern-color) 1px, transparent 1px);
+  background-size: 48px 48px;
+  contain: layout paint style;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
 /* =========================================================
-   GLOBAL SCROLLBAR
+   SCROLLBAR
 ========================================================= */
 
 *::-webkit-scrollbar {
@@ -222,8 +203,6 @@ svg {
 
   border: 2px solid var(--scrollbar-track);
   border-radius: 999px;
-
-  transition: background 200ms ease;
 }
 
 *::-webkit-scrollbar-thumb:hover {
@@ -235,7 +214,7 @@ svg {
 }
 
 /* =========================================================
-   TEXT SELECTION
+   SELECTION / FOCUS
 ========================================================= */
 
 ::selection {
@@ -243,30 +222,20 @@ svg {
   color: var(--selection-text);
 }
 
-/* =========================================================
-   ACCESSIBILITY / FOCUS
-========================================================= */
-
 :focus-visible {
   outline: 2px solid var(--indigo);
   outline-offset: 2px;
 }
 
 /* =========================================================
-   PROFILE FIELD
+   PROFILE COMPONENTS
 ========================================================= */
 
 .profile-field:focus-within {
   border-color: var(--indigo-border);
-
   background: var(--indigo-light);
-
   box-shadow: 0 6px 20px rgba(99, 102, 241, 0.08);
 }
-
-/* =========================================================
-   PROFILE DROPDOWN
-========================================================= */
 
 .profile-dropdown-option:hover,
 .profile-dropdown-option.selected {
@@ -274,15 +243,9 @@ svg {
   color: var(--indigo-dark);
 }
 
-/* =========================================================
-   DARK MODE - PROFILE COMPONENTS
-========================================================= */
-
 html.dark .profile-field:focus-within {
   border-color: var(--indigo-border);
-
   background: rgba(79, 70, 229, 0.12);
-
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
 
@@ -293,7 +256,7 @@ html.dark .profile-dropdown-option.selected {
 }
 
 /* =========================================================
-   SMOOTH THEME TRANSITION
+   THEME TRANSITION
 ========================================================= */
 
 html.dark,
@@ -305,7 +268,7 @@ html.dark #root {
 }
 
 /* =========================================================
-   SMOOTH BANNER FLOAT
+   BANNER FLOAT (transform-only => runs on the compositor)
 ========================================================= */
 
 @keyframes bannerFloat {
@@ -319,32 +282,6 @@ html.dark #root {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .banner-image-float {
-    animation: none;
-  }
-}
-
-/* =========================================================
-   REDUCED MOTION
-========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  html,
-  body,
-  #root {
-    transition: none;
-  }
-}
-
-/* =========================================================
-   NAVBAR SEARCH
-========================================================= */
-
 @keyframes searchDrop {
   from {
     opacity: 0;
@@ -357,8 +294,24 @@ html.dark #root {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .banner-image-float {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  html,
+  body,
+  #root {
+    transition: none;
+  }
+}
+
 /* =========================================================
-   NAVBAR SEARCH INPUT - IMPORTANT FIX
+   NAVBAR SEARCH INPUT
 ========================================================= */
 
 .navbar-search-input {
@@ -381,19 +334,13 @@ html.dark #root {
   border-color: transparent !important;
 
   outline: none !important;
-
   background: transparent !important;
-
   box-shadow: none !important;
-
   opacity: 1 !important;
-
   cursor: text !important;
 
   caret-color: #2563eb !important;
-
   color: #0f172a !important;
-
   -webkit-text-fill-color: #0f172a !important;
 
   font: inherit !important;
@@ -401,27 +348,16 @@ html.dark #root {
 
 html.dark .navbar-search-input {
   cursor: text !important;
-
   caret-color: #60a5fa !important;
-
   color: #f8fafc !important;
-
   -webkit-text-fill-color: #f8fafc !important;
 }
-
-/* =========================================================
-   NAVBAR SEARCH INPUT - RESPONSIVE
-========================================================= */
 
 @media (min-width: 640px) {
   .navbar-search-input {
     height: 3rem !important;
   }
 }
-
-/* =========================================================
-   NAVBAR SEARCH INPUT - ALL STATES
-========================================================= */
 
 .navbar-search-input:hover,
 .navbar-search-input:focus,
@@ -430,46 +366,26 @@ html.dark .navbar-search-input {
   border: 0 !important;
   border-width: 0 !important;
   border-style: none !important;
-
   outline: none !important;
-
   box-shadow: none !important;
-
   background: transparent !important;
-
   cursor: text !important;
 }
 
-/* =========================================================
-   NAVBAR SEARCH INPUT - PLACEHOLDER
-========================================================= */
-
-.navbar-search-input::placeholder {
-  color: transparent !important;
-  opacity: 0 !important;
-}
-
+.navbar-search-input::placeholder,
 html.dark .navbar-search-input::placeholder {
   color: transparent !important;
   opacity: 0 !important;
 }
-
-/* =========================================================
-   NAVBAR SEARCH INPUT - AUTOFILL
-========================================================= */
 
 input[type="text"].navbar-search-input:-webkit-autofill,
 input[type="text"].navbar-search-input:-webkit-autofill:hover,
 input[type="text"].navbar-search-input:-webkit-autofill:focus,
 input[type="text"].navbar-search-input:-webkit-autofill:active {
   -webkit-text-fill-color: #0f172a !important;
-
   -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
-
   box-shadow: 0 0 0 1000px transparent inset !important;
-
   background-color: transparent !important;
-
   transition: background-color 9999s ease-in-out 0s !important;
 }
 
@@ -478,17 +394,10 @@ html.dark input[type="text"].navbar-search-input:-webkit-autofill:hover,
 html.dark input[type="text"].navbar-search-input:-webkit-autofill:focus,
 html.dark input[type="text"].navbar-search-input:-webkit-autofill:active {
   -webkit-text-fill-color: #f8fafc !important;
-
   -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
-
   box-shadow: 0 0 0 1000px transparent inset !important;
-
   background-color: transparent !important;
 }
-
-/* =========================================================
-   REMOVE BROWSER SEARCH DECORATIONS
-========================================================= */
 
 .navbar-search-input::-webkit-search-cancel-button,
 .navbar-search-input::-webkit-search-decoration,
