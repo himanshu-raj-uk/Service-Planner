@@ -3,7 +3,6 @@ import { LazyMotion, m } from "framer-motion";
 import { Sparkles, Wallet, Headphones, CheckCircle2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-// Framer Motion's feature bundle is code-split and loaded on demand.
 const loadMotionFeatures = () =>
   import("../../Utils/motionFeatures").then((mod) => mod.default);
 
@@ -40,7 +39,7 @@ const FEATURES = [
 const EASE_OUT = [0.22, 1, 0.36, 1];
 
 const CARD_BASE =
-  "group relative flex min-h-[350px] w-full min-w-0 overflow-hidden rounded-[1.5rem] bg-gradient-to-br p-6 text-left text-white transition-[box-shadow] duration-300 will-change-transform sm:min-h-[365px] sm:rounded-[1.65rem] sm:p-7 lg:min-h-[375px] lg:rounded-[1.75rem] lg:p-7";
+  "group relative flex min-h-[260px] w-full min-w-0 overflow-hidden rounded-[1.5rem] bg-gradient-to-br p-5 text-left text-white transition-[box-shadow] duration-300 will-change-transform sm:min-h-[365px] sm:rounded-[1.65rem] sm:p-7 lg:min-h-[375px] lg:rounded-[1.75rem] lg:p-7";
 
 const IDLE_SHADOW =
   "shadow-[0_12px_35px_rgba(15,23,42,0.10)] hover:shadow-[0_18px_45px_rgba(15,23,42,0.16)]";
@@ -65,14 +64,11 @@ const FeatureCard = memo(function FeatureCard({
       whileTap={{ scale: 0.985 }}
       className={`${CARD_BASE} ${item.bg} ${isActive ? item.glow : IDLE_SHADOW}`}
     >
-      {/* Decorative blurred circles: static, promoted to their own GPU layer
-          so the blur is rasterised once and only scaled on hover. */}
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-white/10 blur-3xl transition-transform duration-700 will-change-transform group-hover:scale-125" />
 
       <div className="pointer-events-none absolute -bottom-20 -left-16 h-40 w-40 rounded-full bg-white/10 blur-3xl transition-transform duration-700 will-change-transform group-hover:scale-125" />
 
       <div className="relative flex h-full min-w-0 flex-col">
-        {/* Card Header */}
         <div className="flex items-start justify-between">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/15 shadow-sm transition-transform duration-300 group-hover:scale-105 sm:h-[52px] sm:w-[52px] sm:rounded-2xl">
             <Icon size={24} strokeWidth={2} />
@@ -83,7 +79,6 @@ const FeatureCard = memo(function FeatureCard({
           </span>
         </div>
 
-        {/* Card Title */}
         <div className="mt-6">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">
             {item.label}
@@ -110,12 +105,10 @@ const FeatureCard = memo(function FeatureCard({
           </div>
         </div>
 
-        {/* Description */}
         <p className="mt-3 text-sm leading-6 text-white/80 sm:text-[15px]">
           {item.desc}
         </p>
 
-        {/* Features List */}
         <div className="mt-auto border-t border-white/15 pt-5">
           <div className="space-y-2.5">
             {item.points.map((point) => (
@@ -157,18 +150,15 @@ const Features = () => {
 
       navigate("/tour");
     },
-    [navigate]
+    [navigate],
   );
 
   return (
     <LazyMotion features={loadMotionFeatures}>
       <section className="cv-auto relative w-full overflow-hidden bg-[#f4f6fa] text-slate-900 transition-colors duration-500 dark:bg-[#0f172a] dark:text-slate-100">
-        {/* Background Grid Pattern */}
         <div className="bg-grid-pattern pointer-events-none absolute inset-0" />
 
-        {/* Main Content */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-9 sm:px-8 sm:py-11 lg:px-10 lg:py-12">
-          {/* Header */}
           <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -194,7 +184,6 @@ const Features = () => {
             </p>
           </m.div>
 
-          {/* Feature Cards */}
           <div className="mt-8 grid w-full grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:mt-11 lg:grid-cols-3 lg:gap-7">
             {FEATURES.map((item, index) => (
               <FeatureCard
@@ -207,7 +196,6 @@ const Features = () => {
             ))}
           </div>
 
-          {/* Bottom Hint */}
           <m.p
             initial={{ opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}

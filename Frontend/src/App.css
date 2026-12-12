@@ -409,3 +409,45 @@ html.dark input[type="text"].navbar-search-input:-webkit-autofill:active {
 header a[href="/"] {
   cursor: default !important;
 }
+
+
+
+.popular-destinations-swiper .swiper-pagination {
+  position: relative;
+  bottom: 0 !important;
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.popular-destinations-swiper .swiper-pagination-bullet {
+  width: 9px;
+  height: 9px;
+  margin: 0 !important;
+  opacity: 1;
+  background: #94a3b8;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.popular-destinations-swiper .swiper-pagination-bullet:hover {
+  background: #3b82f6;
+  transform: scale(1.25);
+}
+
+.popular-destinations-swiper .swiper-pagination-bullet-active {
+  width: 26px;
+  border-radius: 20px;
+  background: #3b82f6;
+}
+
+.dark .popular-destinations-swiper .swiper-pagination-bullet {
+  background: #64748b;
+}
+
+.dark .popular-destinations-swiper .swiper-pagination-bullet:hover,
+.dark .popular-destinations-swiper .swiper-pagination-bullet-active {
+  background: #60a5fa;
+}

@@ -3,7 +3,7 @@ import { LazyMotion, m } from "framer-motion";
 import {
   Plane,
   Cake,
-  Heart,
+  Heart,  
   Building2,
   Hotel,
   Car,
@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-// Framer Motion's feature bundle is code-split and loaded on demand.
 const loadMotionFeatures = () =>
   import("../../Utils/motionFeatures").then((mod) => mod.default);
 
@@ -89,7 +88,7 @@ const HOVER = {
 const TAP = { scale: 0.985, transition: { duration: 0.15 } };
 
 const CARD_CLASS =
-  "group relative min-h-[245px] cursor-pointer overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-5 shadow-sm outline-none transition-[border-color,background-color,box-shadow] duration-500 will-change-transform hover:border-indigo-300 hover:shadow-[0_20px_45px_rgba(79,70,229,0.12)] focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-[260px] sm:p-6 lg:min-h-[275px] lg:p-7 dark:border-slate-700/80 dark:bg-slate-900/90 dark:hover:border-indigo-400/65 dark:hover:bg-slate-900 dark:hover:shadow-[0_0_0_1px_rgba(129,140,248,0.08),0_18px_50px_rgba(59,130,246,0.16),0_0_35px_rgba(99,102,241,0.10)]";
+  "group relative min-h-[190px] cursor-pointer overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white/90 p-4 shadow-sm outline-none transition-[border-color,background-color,box-shadow] duration-500 will-change-transform hover:border-indigo-300 hover:shadow-[0_20px_45px_rgba(79,70,229,0.12)] focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-[260px] sm:p-6 lg:min-h-[275px] lg:p-7 dark:border-slate-700/80 dark:bg-slate-900/90 dark:hover:border-indigo-400/65 dark:hover:bg-slate-900 dark:hover:shadow-[0_0_0_1px_rgba(129,140,248,0.08),0_18px_50px_rgba(59,130,246,0.16),0_0_35px_rgba(99,102,241,0.10)]";
 
 const ServiceCard = memo(function ServiceCard({
   service,
@@ -118,28 +117,22 @@ const ServiceCard = memo(function ServiceCard({
       }}
       className={`${CARD_CLASS} ${DESKTOP_OFFSETS[index] || ""}`}
     >
-      {/* Card Top Glow (blur rasterised once on its own layer) */}
       <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-indigo-200/30 blur-3xl transition-[scale,background-color] duration-700 will-change-transform group-hover:scale-150 group-hover:bg-indigo-300/35 dark:bg-indigo-500/5 dark:group-hover:bg-indigo-500/12" />
 
-      {/* Card Bottom Glow */}
       <div className="pointer-events-none absolute -bottom-20 -left-10 h-36 w-36 rounded-full bg-blue-300/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100 dark:bg-blue-500/10 dark:group-hover:opacity-100" />
 
-      {/* Card Content */}
       <div className="relative flex h-full flex-col">
-        {/* Icon */}
         <div
           className={`flex h-[52px] w-[52px] items-center justify-center rounded-2xl ${service.iconBg} ${service.iconColor} shadow-sm transition-[scale,box-shadow] duration-500 ease-out group-hover:scale-110 dark:group-hover:shadow-[0_0_24px_rgba(99,102,241,0.16)]`}
         >
           <Icon size={25} strokeWidth={2.2} />
         </div>
 
-        {/* Title */}
         <div className="mt-5 flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors duration-300 sm:text-xl dark:text-slate-100 dark:group-hover:text-white">
             {service.title}
           </h3>
 
-          {/* Hover Arrow */}
           <div className="flex h-8 w-8 shrink-0 translate-x-2 translate-y-1 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 opacity-0 transition-[translate,opacity,border-color,background-color,color,box-shadow] duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 dark:border-indigo-400/25 dark:bg-indigo-400/10 dark:text-indigo-200 dark:group-hover:border-indigo-300/40 dark:group-hover:bg-indigo-400/15 dark:group-hover:text-indigo-100 dark:group-hover:shadow-[0_0_18px_rgba(99,102,241,0.18)]">
             <ArrowRight
               size={16}
@@ -148,13 +141,11 @@ const ServiceCard = memo(function ServiceCard({
           </div>
         </div>
 
-        {/* Description */}
         <p className="mt-3 text-sm leading-6 text-slate-500 transition-colors duration-300 sm:text-[15px] dark:text-slate-300 dark:group-hover:text-slate-200">
           {service.description}
         </p>
       </div>
 
-      {/* Floating Connection Indicator */}
       {!isLast && (
         <div className="pointer-events-none absolute -right-5 top-1/2 z-20 hidden lg:block">
           <div className="h-px w-8 bg-slate-300/70 transition-[width,background-color,box-shadow] duration-500 group-hover:w-10 group-hover:bg-indigo-300 dark:bg-slate-700 dark:group-hover:bg-indigo-400/70 dark:group-hover:shadow-[0_0_10px_rgba(99,102,241,0.55)]" />
@@ -172,17 +163,13 @@ const Services = () => {
   return (
     <LazyMotion features={loadMotionFeatures}>
       <section className="cv-auto relative w-full overflow-hidden bg-[#f4f6fa] text-slate-900 transition-colors duration-500 dark:bg-[#0f172a] dark:text-slate-100">
-        {/* Background Grid Pattern */}
         <div className="bg-grid-pattern pointer-events-none absolute inset-0" />
 
-        {/* Soft Background Accents (static blur => rasterised once) */}
         <div className="pointer-events-none absolute -left-24 top-20 h-72 w-72 rounded-full bg-indigo-300/10 blur-3xl will-change-transform dark:bg-indigo-500/7" />
 
         <div className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-pink-300/10 blur-3xl will-change-transform dark:bg-blue-500/6" />
 
-        {/* Main Content */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-0 pt-0 sm:px-6 lg:px-8">
-          {/* Header */}
           <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -208,7 +195,6 @@ const Services = () => {
             </p>
           </m.div>
 
-          {/* Services Grid */}
           <div className="relative mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7 lg:mt-12 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
             {SERVICES.map((service, index) => (
               <ServiceCard
@@ -221,7 +207,6 @@ const Services = () => {
             ))}
           </div>
 
-          {/* Bottom Message */}
           <m.div
             initial={{ opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}

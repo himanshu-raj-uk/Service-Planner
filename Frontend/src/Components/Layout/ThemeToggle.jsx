@@ -14,7 +14,6 @@ const getInitialTheme = () => {
     return savedTheme;
   }
 
-  // First visit always starts in dark mode.
   return "dark";
 };
 

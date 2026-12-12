@@ -1,213 +1,88 @@
-import React, {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { MapPin } from "lucide-react";
+import React, { memo, useRef, useState } from "react";
+import { MapPin, Plus, Minus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { destinations } from "../../Data/DestinationData";
 
-/* ---------------------------------------------------------
-   Images
-   Cards are at most 260 css px wide, so a 1200px download per
-   card was ~5x more data/decoding than needed. We now ask
-   Unsplash for responsive widths and let the browser pick by
-   screen density (still sharp on retina).
---------------------------------------------------------- */
+const MAX_DOTS = 5;
 
-const IMG_WIDTHS = [360, 640, 900];
-const IMG_DEFAULT_WIDTH = 640;
-const IMG_QUALITY = "85";
-
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=640&q=85";
-
-const AUTO_SPEED = 0.36;
-const HOVER_FACTOR = 0.35;
-const EASE = 7;
-const DRAG_START_PX = 6;
-const MAX_VELOCITY = 8;
-
-const TOP = 16;
-
-const CONFIGS = {
-  mobile: { w: 120, h: 172, gap: 14, drop: 38, scaleLoss: 0.16, dimMax: 0.4 },
-  tablet: { w: 190, h: 265, gap: 22, drop: 70, scaleLoss: 0.18, dimMax: 0.42 },
-  desktop: { w: 240, h: 330, gap: 28, drop: 100, scaleLoss: 0.2, dimMax: 0.45 },
-  wide: { w: 260, h: 355, gap: 32, drop: 120, scaleLoss: 0.2, dimMax: 0.45 },
+const destinationImages = {
+  Agra: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6hQO8Z6lq_WNaQbf_CSDfgvTcCD_VWPvbQVT58uy7Jw&s=10",
+  Nainital:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-OvIKhWEchNM1-WrNELtg8bPaUG64zE5MDAlUI2_OVg&s=10",
+  Varanasi:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXymK3-94pau9nk-6IuCUQ2kpQfWAYfAGffxvFDCh6kA&s=10",
+  Amritsar:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSROLloL2LvnXgvdH_gRPuGLBE-AdIwYJ62MpFUz5dA1Q&s=10",
+  Jaipur:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTzzGDNSDZvyCe826XUt6mtZQTZ0wP9IKQeIP9WhGE9g&s=10",
+  Coorg:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwS_SpPbXUCNHUTJKoT19XEnCAJSk-HG30F9j2YMF_yQ&s=10",
+  Udaipur:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-TYMQJ60XZALVCglQNwJYlQHcNn6C3FqWpb6TOD47nw&s=10",
+  Goa: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxzJV38P9v2OPltkpB0nP97EAzrAUSNdJ7bJqpbp8UHw&s=10",
+  Manali:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5kRXqUiuoiMPyTNrjGpiw5CNBDO18UhO941Kd_8iuTA&s=10", // last value wins over the first Manali URL given
+  Rishikesh:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFYHgdB49NUslKqc3px6fp9qqJzIuxUqvLxmgASYU6MA&s=10",
+  Mussoorie:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6w5i51W9UFNo9tU9tVFxHy39PDeRDHzUFBpG4o9lbcQ&s=10",
+  Darjeeling:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs_2rJxb6Rx5w7pxvlYzgi3y7jYN6dsNW9AwidzmhU3Q&s=10",
+  Munnar:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCS3y5YipXUhzebrCJhepaBw_XksAQWtmC3mfws6lIfQ&s=10",
+  Ooty: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_RYTYbw4W-k7dggHo7EuDQOWHWnCES2noYlcf_Ev1QA&s=10",
+  Srinagar:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQESNfj5xpsJKVsRlbE_0eeSIZjvDvvIGllbI4ic2eRWQ&s=10",
+  Leh: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdZHuoo3hVQ126AmMoD6jPfBjK9tD14u2lG4rl-w2ZCw&s=10",
+  Andaman:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpuh0hh3dgsYWThp8YLFiLowkLnD-9tDcl5eugJUxRuQ&s=10",
+  Lakshadweep:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1oD5QOI6mOoABEXe-PwyZdngKPO4qCu9KsTL6g3_FHQ&s=10",
+  "Mount Abu":
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfxQMVMDXNRWWWfnRhmu1L5K2PLSv1Ticd6hoCwaYPXA&s=10",
+  Shimla:
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv6c1p6yAei0qZh4vjhb4ZvwGJGRo6G3Avm4sxdyDbFQ&s=10",
 };
-
-const getConfigName = (width) => {
-  if (width >= 1280) return "wide";
-  if (width >= 1024) return "desktop";
-  if (width >= 640) return "tablet";
-  return "mobile";
-};
-
-const isUnsplash = (url) =>
-  typeof url === "string" && url.includes("images.unsplash.com");
-
-const sizedCache = new Map();
-
-const toSized = (url, width) => {
-  const key = `${width}|${url}`;
-  const hit = sizedCache.get(key);
-  if (hit) return hit;
-
-  let result = url;
-
-  try {
-    const parsed = new URL(url);
-    parsed.searchParams.set("w", String(width));
-    parsed.searchParams.set("q", IMG_QUALITY);
-    parsed.searchParams.set("auto", "format");
-    parsed.searchParams.set("fit", "crop");
-    result = parsed.toString();
-  } catch {
-    result = url;
-  }
-
-  sizedCache.set(key, result);
-  return result;
-};
-
-const toSrcSet = (url) =>
-  IMG_WIDTHS.map((w) => `${toSized(url, w)} ${w}w`).join(", ");
-
-/* ---------------------------------------------------------
-   Card
---------------------------------------------------------- */
 
 const CARD_CLASS =
-  "group cursor-pointer overflow-hidden rounded-2xl border border-white/80 bg-slate-200 text-left shadow-none outline-none transition-[border-color,box-shadow] duration-300 ease-out hover:border-blue-500 hover:shadow-[0_0_0_1px_rgba(59,130,246,0.35)] focus-visible:ring-2 focus-visible:ring-indigo-500 sm:rounded-3xl dark:border-blue-400/40 dark:bg-slate-800 dark:shadow-none dark:hover:border-blue-400 dark:hover:shadow-[0_0_0_1px_rgba(96,165,250,0.45)]";
+  "group relative block h-[210px] w-[145px] cursor-pointer overflow-hidden rounded-2xl border border-white/80 bg-slate-900 text-left outline-none transition-all duration-300 ease-out hover:border-blue-500 hover:ring-2 hover:ring-blue-500/35 focus-visible:ring-2 focus-visible:ring-indigo-500 sm:h-[265px] sm:w-[190px] sm:rounded-3xl dark:border-blue-400/40 dark:bg-slate-900 dark:hover:border-blue-400 dark:hover:ring-blue-400/35 lg:h-[330px] lg:w-[240px] 2xl:h-[355px] 2xl:w-[260px]";
 
 const DestinationCard = memo(function DestinationCard({
   place,
-  index,
-  eager,
-  config,
-  registerRef,
+  image,
   onSelect,
 }) {
-  const imgRef = useRef(null);
-
-  const sources = useMemo(() => {
-    const primary = isUnsplash(place.img)
-      ? toSized(place.img, IMG_DEFAULT_WIDTH)
-      : place.img;
-
-    const list = [primary, place.img, FALLBACK_IMAGE].filter(Boolean);
-
-    return list.filter((item, i) => list.indexOf(item) === i);
-  }, [place.img]);
-
-  const [srcIndex, setSrcIndex] = useState(0);
-  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  const src = sources[srcIndex];
-  const useSrcSet = srcIndex === 0 && isUnsplash(place.img);
-
-  const setRef = useCallback(
-    (el) => registerRef(index, el),
-    [registerRef, index]
-  );
-
-  useEffect(() => {
-    const img = imgRef.current;
-
-    if (img && img.complete && img.naturalWidth > 0) {
-      setLoaded(true);
-    }
-  }, [src]);
-
-  const handleLoad = () => {
-    setLoaded(true);
-    setFailed(false);
-  };
-
-  const handleError = () => {
-    setLoaded(false);
-
-    if (srcIndex < sources.length - 1) {
-      setSrcIndex((previous) => previous + 1);
-      return;
-    }
-
-    setFailed(true);
-  };
-
-  const showSpinner = !loaded && !failed;
 
   return (
     <button
-      ref={setRef}
       type="button"
       onClick={() => onSelect(place)}
       aria-label={`Plan a trip to ${place.name}`}
-      style={{
-        position: "absolute",
-        top: TOP,
-        left: "50%",
-        width: config.w,
-        height: config.h,
-        marginLeft: -config.w / 2,
-        willChange: "transform",
-        backfaceVisibility: "hidden",
-        WebkitBackfaceVisibility: "hidden",
-        outline: "1px solid transparent",
-        visibility: "hidden",
-        contain: "layout style",
-      }}
       className={CARD_CLASS}
     >
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 z-[1] flex items-center justify-center bg-slate-200 transition-opacity duration-300 ease-out dark:bg-slate-800 ${loaded ? "pointer-events-none opacity-0" : "opacity-100"
-          }`}
-      >
-        {showSpinner && (
-          <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-300 border-t-indigo-600 sm:h-9 sm:w-9 sm:border-4 dark:border-slate-600 dark:border-t-blue-400" />
-        )}
-
-        {failed && (
-          <MapPin className="h-8 w-8 text-slate-400 dark:text-slate-500" />
-        )}
-      </div>
-
-      {!failed && (
+      {!failed && image ? (
         <img
-          ref={imgRef}
-          key={src}
-          src={src}
-          srcSet={useSrcSet ? toSrcSet(place.img) : undefined}
-          sizes={useSrcSet ? `${config.w}px` : undefined}
+          src={image}
           alt={place.name}
-          loading={eager ? "eager" : "lazy"}
           decoding="async"
           draggable="false"
-          onLoad={handleLoad}
-          onError={handleError}
-          className={`absolute inset-0 h-full w-full select-none object-cover transition-opacity duration-300 ease-out ${loaded ? "opacity-100" : "opacity-0"
-            }`}
+          onError={() => setFailed(true)}
+        
+          className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
         />
+      ) : (
+        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-slate-900">
+          <MapPin className="h-8 w-8 text-slate-500" />
+        </div>
       )}
 
-      <div className="absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 z-[3] bg-black/15 shadow-[inset_0_0_38px_10px_rgba(0,0,0,0.55)]" />
 
-      <div
-        aria-hidden="true"
-        data-dim="true"
-        className="pointer-events-none absolute inset-0 z-[3] bg-slate-950"
-        style={{ opacity: 0, willChange: "opacity" }}
-      />
+      <div className="pointer-events-none absolute inset-0 z-[4] bg-gradient-to-t from-black/90 via-black/30 via-40% to-transparent" />
 
-      <div className="absolute inset-x-0 bottom-0 z-[4] p-3 sm:p-5">
-        <div className="mb-0.5 flex items-center gap-1 text-[10px] font-medium text-white/75 sm:mb-1 sm:gap-1.5 sm:text-xs">
+      <div className="absolute inset-x-0 bottom-0 z-[5] p-3 text-left sm:p-5">
+        <div className="mb-0.5 flex items-center gap-1 text-[10px] font-medium text-white/90 sm:mb-1 sm:gap-1.5 sm:text-xs">
           <MapPin className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
           <span>India</span>
         </div>
@@ -220,350 +95,60 @@ const DestinationCard = memo(function DestinationCard({
   );
 });
 
-/* ---------------------------------------------------------
-   Carousel
---------------------------------------------------------- */
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, EffectCoverflow, A11y } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/effect-coverflow";
 
 const PopularDestinations = () => {
   const navigate = useNavigate();
+  const swiperRef = useRef(null);
 
-  const stageRef = useRef(null);
-  const cardRefs = useRef([]);
+  const [activeDot, setActiveDot] = useState(0);
 
-  const posRef = useRef(0);
-  const velRef = useRef(AUTO_SPEED);
-  const hoverRef = useRef(false);
-  const draggingRef = useRef(false);
-  const reduceRef = useRef(false);
-  const inViewRef = useRef(true);
-  const dragRef = useRef(null);
-  const suppressClickRef = useRef(false);
-
-  const lastPosRef = useRef(NaN);
-  const startLoopRef = useRef(null);
-  const stopLoopRef = useRef(null);
-
-  const dimsRef = useRef(null);
-  const countRef = useRef(0);
-
-  const [stageW, setStageW] = useState(() =>
-    typeof window === "undefined" ? 1280 : window.innerWidth
-  );
-
-  const configName = getConfigName(stageW);
-  const config = CONFIGS[configName];
-
-  const spacing = config.w + config.gap;
-  const halfW = stageW / 2;
   const total = destinations.length;
+  const dotCount = Math.max(1, Math.min(total, MAX_DOTS));
 
-  const items = useMemo(() => {
-    if (!total) return [];
+  const getDotIndex = (slideIndex) => {
+    if (total <= 1) return 0;
+    return ((slideIndex % dotCount) + dotCount) % dotCount;
+  };
 
-    const minCount = Math.ceil((stageW + 4 * config.w) / spacing) + 2;
-    const reps = Math.max(1, Math.ceil(minCount / total));
-
-    return Array.from({ length: total * reps }, (_, i) => destinations[i % total]);
-  }, [total, stageW, config.w, spacing]);
-
-  // Cards that start inside (or right next to) the viewport load eagerly,
-  // everything else lazy-loads shortly before it slides into view.
-  const eagerSpan = Math.ceil((halfW + config.w) / spacing) + 1;
-
-  dimsRef.current = { cfg: config, halfW, spacing };
-  countRef.current = items.length;
-
-  const stageHeight = useMemo(() => {
-    const edgeScale = 1 - config.scaleLoss;
-    const tilt = Math.atan((2 * config.drop) / halfW);
-
-    const extent =
-      ((config.h * edgeScale) / 2) * Math.cos(tilt) +
-      ((config.w * edgeScale) / 2) * Math.sin(tilt);
-
-    return Math.ceil(TOP + config.h / 2 + config.drop + extent + 18);
-  }, [config, halfW]);
-
-  /* ---------- observers ---------- */
-
-  useEffect(() => {
-    const el = stageRef.current;
-
-    if (!el || typeof ResizeObserver === "undefined") return undefined;
-
-    const observer = new ResizeObserver((entries) => {
-      const width = Math.round(entries[0].contentRect.width);
-
-      if (width > 0) setStageW((prev) => (prev === width ? prev : width));
+  const handleDestinationClick = (destination) => {
+    navigate("/tour", {
+      state: { destination: destination.name },
     });
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    reduceRef.current = query.matches;
-
-    const handleChange = (event) => {
-      reduceRef.current = event.matches;
-    };
-
-    query.addEventListener?.("change", handleChange);
-
-    return () => query.removeEventListener?.("change", handleChange);
-  }, []);
-
-  /* ---------- per-frame renderer (writes only, no layout reads) ---------- */
-
-  const registerRef = useCallback((index, el) => {
-    cardRefs.current[index] = el;
-  }, []);
-
-  const render = useCallback(() => {
-    const dims = dimsRef.current;
-    const n = countRef.current;
-
-    if (!dims || !n) return;
-
-    const { cfg, halfW: hw, spacing: gapX } = dims;
-
-    const els = cardRefs.current;
-    const pos = posRef.current;
-
-    const slope = (2 * cfg.drop) / hw;
-    const cullDistance = hw + cfg.w * 1.6;
-    const halfN = n / 2;
-
-    for (let i = 0; i < n; i += 1) {
-      const el = els[i];
-
-      if (!el) continue;
-
-      let offset = (((i - pos) % n) + n) % n;
-
-      if (offset >= halfN) offset -= n;
-
-      const x = offset * gapX;
-
-      if (x > cullDistance || x < -cullDistance) {
-        if (el.dataset.hidden !== "1") {
-          el.style.visibility = "hidden";
-          el.dataset.hidden = "1";
-        }
-
-        continue;
-      }
-
-      if (el.dataset.hidden !== "0") {
-        el.style.visibility = "visible";
-        el.dataset.hidden = "0";
-      }
-
-      const nx = x / hw;
-      const nx2 = nx * nx;
-
-      const y = cfg.drop * nx2;
-      const rotate = (Math.atan(slope * nx) * 180) / Math.PI;
-      const scale = Math.max(0.72, 1 - cfg.scaleLoss * nx2);
-
-      el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(
-        2
-      )}px,0) rotate(${rotate.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
-
-      const z = 100 - Math.round(Math.min(Math.abs(nx), 1.5) * 60);
-
-      if (el._z !== z) {
-        el._z = z;
-        el.style.zIndex = String(z);
-      }
-
-      const dim = Math.round(Math.min(cfg.dimMax * nx2, 0.6) * 200) / 200;
-
-      if (el._dimValue !== dim) {
-        el._dimValue = dim;
-
-        if (!el._dimEl) el._dimEl = el.querySelector("[data-dim]");
-
-        if (el._dimEl) el._dimEl.style.opacity = String(dim);
-      }
-    }
-  }, []);
-
-  useLayoutEffect(() => {
-    render();
-    lastPosRef.current = posRef.current;
-  }, [render, items.length, stageW, configName]);
-
-  /* ---------- animation loop ----------
-     - only schedules frames while the carousel is on screen
-     - skips all DOM writes on frames where nothing moved       */
-
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    let running = false;
-
-    const tick = (now) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-
-      last = now;
-
-      if (!draggingRef.current) {
-        let target = AUTO_SPEED;
-
-        if (reduceRef.current) target = 0;
-        else if (hoverRef.current) target = AUTO_SPEED * HOVER_FACTOR;
-
-        const smoothing = 1 - Math.exp(-EASE * dt);
-
-        velRef.current += (target - velRef.current) * smoothing;
-        posRef.current += velRef.current * dt;
-      }
-
-      if (posRef.current !== lastPosRef.current) {
-        lastPosRef.current = posRef.current;
-        render();
-      }
-
-      raf = requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-      if (running) return;
-
-      running = true;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-
-    const stop = () => {
-      running = false;
-      cancelAnimationFrame(raf);
-    };
-
-    startLoopRef.current = start;
-    stopLoopRef.current = stop;
-
-    if (inViewRef.current) start();
-
-    return stop;
-  }, [render]);
-
-  useEffect(() => {
-    const el = stageRef.current;
-
-    if (!el || typeof IntersectionObserver === "undefined") return undefined;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inViewRef.current = entry.isIntersecting;
-
-        if (entry.isIntersecting) startLoopRef.current?.();
-        else stopLoopRef.current?.();
-      },
-      { rootMargin: "200px" }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
-
-  /* ---------- pointer / keyboard ---------- */
-
-  const handlePointerDown = (event) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-
-    dragRef.current = {
-      id: event.pointerId,
-      startX: event.clientX,
-      startPos: posRef.current,
-      lastX: event.clientX,
-      lastT: performance.now(),
-      moved: false,
-    };
   };
 
-  const handlePointerMove = (event) => {
-    const drag = dragRef.current;
-
-    if (!drag || drag.id !== event.pointerId) return;
-
-    const dx = event.clientX - drag.startX;
-
-    if (!drag.moved) {
-      if (Math.abs(dx) < DRAG_START_PX) return;
-
-      drag.moved = true;
-      draggingRef.current = true;
-
-      stageRef.current?.setPointerCapture?.(event.pointerId);
-    }
-
-    const gapX = dimsRef.current.spacing;
-
-    posRef.current = drag.startPos - dx / gapX;
-
-    const now = performance.now();
-    const dt = (now - drag.lastT) / 1000;
-
-    if (dt > 0) {
-      const instant = -((event.clientX - drag.lastX) / gapX) / dt;
-      const blended = velRef.current * 0.6 + instant * 0.4;
-
-      velRef.current = Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, blended));
-    }
-
-    drag.lastX = event.clientX;
-    drag.lastT = now;
+  const handleSlideChange = (swiper) => {
+    setActiveDot(getDotIndex(swiper.realIndex));
   };
 
-  const endDrag = (event) => {
-    const drag = dragRef.current;
+  const handleDotClick = (dotIndex) => {
+    if (!swiperRef.current || total === 0) return;
 
-    if (!drag || drag.id !== event.pointerId) return;
+    const currentReal = swiperRef.current.realIndex ?? 0;
+    const currentDot = getDotIndex(currentReal);
+    const forwardSteps =
+      (dotIndex - currentDot + dotCount) % dotCount || dotCount;
+    const targetIndex = (currentReal + forwardSteps) % total;
 
-    if (drag.moved) {
-      suppressClickRef.current = true;
-
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 80);
-
-      if (performance.now() - drag.lastT > 80) velRef.current = 0;
-    }
-
-    draggingRef.current = false;
-    dragRef.current = null;
-
-    stageRef.current?.releasePointerCapture?.(event.pointerId);
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      velRef.current = 2.4;
-    }
-
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      velRef.current = -2.4;
+    if (total > 2) {
+      swiperRef.current.slideToLoop(targetIndex, 850);
+    } else {
+      swiperRef.current.slideTo(targetIndex, 850);
     }
   };
 
-  const handleDestinationClick = useCallback(
-    (destination) => {
-      if (suppressClickRef.current) return;
+  const handleNextSlide = () => {
+    if (!swiperRef.current || total <= 1) return;
+    swiperRef.current.slideNext(850);
+  };
 
-      navigate("/tour", { state: { destination: destination.name } });
-    },
-    [navigate]
-  );
-
-  const itemCount = items.length;
+  const handlePreviousSlide = () => {
+    if (!swiperRef.current || total <= 1) return;
+    swiperRef.current.slidePrev(850);
+  };
 
   return (
     <section className="relative w-full overflow-hidden bg-[#f4f6fa] pb-4 text-slate-900 transition-colors duration-500 sm:pb-6 lg:pb-8 dark:bg-[#0f172a] dark:text-slate-100">
@@ -590,37 +175,123 @@ const PopularDestinations = () => {
           </div>
         </div>
 
-        <div
-          ref={stageRef}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Popular destinations"
-          tabIndex={0}
-          onKeyDown={handleKeyDown}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") hoverRef.current = true;
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") hoverRef.current = false;
-          }}
-          style={{ height: stageHeight, touchAction: "pan-y" }}
-          className="relative mt-2 w-full cursor-default select-none overflow-hidden outline-none sm:mt-4"
-        >
-          {items.map((place, index) => (
-            <DestinationCard
-              key={`${place.name}-${index}`}
-              place={place}
-              index={index}
-              eager={Math.min(index, itemCount - index) <= eagerSpan}
-              config={config}
-              registerRef={registerRef}
-              onSelect={handleDestinationClick}
-            />
-          ))}
+        <div className="mt-5 w-full overflow-hidden sm:mt-8">
+          <Swiper
+            modules={[Autoplay, EffectCoverflow, A11y]}
+            onSwiper={(swiper) => {
+              swiperRef.current = swiper;
+              setActiveDot(getDotIndex(swiper.realIndex));
+            }}
+            onSlideChange={handleSlideChange}
+            effect="coverflow"
+            centeredSlides={true}
+            slidesPerView="auto"
+            loop={total > 2}
+            loopAdditionalSlides={Math.min(total, 6)}
+            grabCursor={true}
+            watchSlidesProgress={true}
+            speed={850}
+            autoplay={{
+              delay: 3000,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: false,
+              waitForTransition: true,
+            }}
+            coverflowEffect={{
+              rotate: 18,
+              stretch: -18,
+              depth: 120,
+              modifier: 1,
+              scale: 0.88,
+              slideShadows: false,
+            }}
+            breakpoints={{
+              0: {
+                spaceBetween: 8,
+                coverflowEffect: {
+                  rotate: 12,
+                  stretch: -12,
+                  depth: 70,
+                  modifier: 1,
+                  scale: 0.86,
+                  slideShadows: false,
+                },
+              },
+              640: {
+                spaceBetween: 16,
+                coverflowEffect: {
+                  rotate: 16,
+                  stretch: -16,
+                  depth: 100,
+                  modifier: 1,
+                  scale: 0.88,
+                  slideShadows: false,
+                },
+              },
+              1024: {
+                spaceBetween: 24,
+                coverflowEffect: {
+                  rotate: 18,
+                  stretch: -18,
+                  depth: 120,
+                  modifier: 1,
+                  scale: 0.88,
+                  slideShadows: false,
+                },
+              },
+            }}
+            className="popular-destinations-swiper !overflow-visible"
+          >
+            {destinations.map((place, index) => (
+              <SwiperSlide
+                key={`${place.name}-${index}`}
+                className="!flex !h-auto !w-auto items-center justify-center"
+              >
+                <DestinationCard
+                  place={place}
+                  image={destinationImages[place.name]}
+                  onSelect={handleDestinationClick}
+                />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+
+          <div className="mt-8 flex items-center justify-center gap-4 sm:gap-5">
+            <button
+              type="button"
+              onClick={handlePreviousSlide}
+              disabled={total <= 1}
+              aria-label="Previous destination slide"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-blue-400/60 text-blue-500 transition-all duration-300 hover:border-blue-500 hover:bg-blue-500 hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-6 sm:w-6 dark:text-blue-400"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+
+            {Array.from({ length: dotCount }, (_, dot) => dot).map((dot) => (
+              <button
+                key={dot}
+                type="button"
+                onClick={() => handleDotClick(dot)}
+                aria-label={`Go to destination slide ${dot + 1}`}
+                aria-current={activeDot === dot ? "true" : undefined}
+                className={`cursor-pointer rounded-full transition-all duration-300 ease-out ${
+                  activeDot === dot
+                    ? "h-2.5 w-5 bg-blue-500"
+                    : "h-2.5 w-2.5 bg-slate-400 hover:bg-blue-500 dark:bg-slate-600 dark:hover:bg-blue-400"
+                }`}
+              />
+            ))}
+
+            <button
+              type="button"
+              onClick={handleNextSlide}
+              disabled={total <= 1}
+              aria-label="Next destination slide"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-blue-400/60 text-blue-500 transition-all duration-300 hover:border-blue-500 hover:bg-blue-500 hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 sm:h-6 sm:w-6 dark:text-blue-400"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>
