@@ -8,10 +8,6 @@ import {
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
-/* ---------------------------------------------------------
-   Static data (module level: created once, not on every render)
---------------------------------------------------------- */
-
 const PLANNER_SERVICES = [
   { label: "Travel Plan", path: "/tour" },
   { label: "Birthday Plan", path: "/birthday" },
@@ -95,14 +91,6 @@ const COLUMN_TITLE_CLASS =
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-/* ---------------------------------------------------------
-   Rotating thought.
-   Isolated so the 2.5s tick re-renders ONLY this tiny
-   component instead of the whole footer. The ticker also
-   pauses while the footer is off screen or the tab is hidden,
-   and its timeout is now actually cleaned up.
---------------------------------------------------------- */
-
 const ThoughtTicker = memo(function ThoughtTicker() {
   const [currentThought, setCurrentThought] = useState(0);
   const [thoughtVisible, setThoughtVisible] = useState(true);
@@ -155,10 +143,11 @@ const ThoughtTicker = memo(function ThoughtTicker() {
       <div className="mt-1 flex min-h-[30px] w-full max-w-3xl items-center justify-center px-2 sm:min-h-[34px]">
         <p
           aria-live="polite"
-          className={`text-sm font-medium leading-5 text-slate-600 transition-[translate,opacity] duration-300 dark:text-slate-300 sm:text-[15px] sm:leading-6 ${thoughtVisible
+          className={`text-sm font-medium leading-5 text-slate-600 transition-[translate,opacity] duration-300 dark:text-slate-300 sm:text-[15px] sm:leading-6 ${
+            thoughtVisible
               ? "translate-y-0 opacity-100"
               : "translate-y-1 opacity-0"
-            }`}
+          }`}
         >
           {THOUGHTS[currentThought]}
         </p>
@@ -168,20 +157,17 @@ const ThoughtTicker = memo(function ThoughtTicker() {
         {DOT_INDEXES.map((index) => (
           <span
             key={index}
-            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${currentThought % 5 === index
+            className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+              currentThought % 5 === index
                 ? "w-5 bg-indigo-500 dark:bg-indigo-400"
                 : "w-1.5 bg-slate-300 dark:bg-slate-700"
-              }`}
+            }`}
           />
         ))}
       </div>
     </div>
   );
 });
-
-/* ---------------------------------------------------------
-   Footer
---------------------------------------------------------- */
 
 const LinkColumn = memo(function LinkColumn({ title, links }) {
   return (
@@ -221,9 +207,8 @@ function Footer() {
               aria-label="Service Planner Home"
             >
               <div className="flex h-[44px] w-auto min-w-0 max-w-[185px] min-[360px]:h-[47px] min-[360px]:max-w-[200px] sm:h-[50px] sm:max-w-[220px] md:h-[53px] md:max-w-[235px] lg:h-[56px] lg:max-w-[250px]">
-                {/* Footer is below the fold: lazy, not high priority */}
                 <img
-                  src="/Service-Planner/Service_Planner_Logo.png"
+                  src="/Service_Planner_Logo.png"
                   alt="Service Planner"
                   className="block h-full w-auto max-w-full object-contain object-left transition-transform duration-200 group-hover:scale-[1.01]"
                   draggable="false"

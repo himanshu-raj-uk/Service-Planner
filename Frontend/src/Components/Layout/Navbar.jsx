@@ -40,15 +40,6 @@ import { searchItems } from "../../Data/SearchData";
 
 const LAST_KNOWN_USER_KEY = "sp_navbar_last_known_user";
 
-/* =========================================================
-   PLAN ROUTES
-
-   Travel / Birthday / Event / Support are "sibling" sections.
-   Moving between them must NOT stack history entries, so going
-   from one plan section to another REPLACES the current entry
-   and Back always returns to the Home page.
-========================================================= */
-
 const PLAN_ROUTES = ["/tour", "/birthday", "/event", "/support"];
 
 const isPlanPath = (path = "") =>
@@ -80,21 +71,18 @@ const writeLastKnownUser = (userData) => {
         JSON.stringify({
           name: userData?.name || "",
           profileImage: userData?.profileImage || null,
-        })
+        }),
       );
     } else {
       window.localStorage.removeItem(LAST_KNOWN_USER_KEY);
     }
-  } catch {
-    // Ignore storage errors (private browsing, quota, etc.)
-  }
+  } catch {}
 };
 
 let cachedUser = readLastKnownUser();
 
 let inFlightRequest = null;
 const runProfileCheck = () => {
-  // Logged out: don't hit the API, so no 401 noise in the console
   if (!window.localStorage.getItem("userToken")) {
     cachedUser = null;
     writeLastKnownUser(null);
@@ -132,13 +120,10 @@ const runProfileCheck = () => {
   return inFlightRequest;
 };
 
-/* =========================================================
-   SEARCH ICON / PLACEHOLDER COLORS
-========================================================= */
-
 const getSearchIcon = (item) => {
-  const value = `${item?.title || ""} ${item?.category || ""} ${item?.type || ""
-    }`.toLowerCase();
+  const value = `${item?.title || ""} ${item?.category || ""} ${
+    item?.type || ""
+  }`.toLowerCase();
 
   if (
     value.includes("travel") ||
@@ -205,15 +190,6 @@ const getPlaceholderColor = (value = "") => {
   return "text-blue-600 dark:text-blue-400";
 };
 
-/* =========================================================
-   ROTATING SEARCH PLACEHOLDER
-
-   searchItems is static, so the list is computed once. The index
-   lives in a tiny external store: only <PlaceholderHint/> re-renders
-   every 2.6s (before, the WHOLE Navbar re-rendered on every tick).
-   Both search boxes (desktop + mobile) share one timer.
-========================================================= */
-
 const PLACEHOLDERS = searchItems
   .filter((item) => item?.title)
   .map((item) => item.title)
@@ -250,7 +226,7 @@ const PlaceholderHint = memo(function PlaceholderHint() {
   const index = useSyncExternalStore(
     subscribePlaceholder,
     getPlaceholderSnapshot,
-    getPlaceholderSnapshot
+    getPlaceholderSnapshot,
   );
 
   const text = PLACEHOLDERS[index] || "plans, events or services";
@@ -263,7 +239,7 @@ const PlaceholderHint = memo(function PlaceholderHint() {
 
       <span
         className={`min-w-0 flex-1 truncate text-[13px] font-bold leading-none sm:text-[15px] ${getPlaceholderColor(
-          text
+          text,
         )}`}
       >
         {text}
@@ -271,10 +247,6 @@ const PlaceholderHint = memo(function PlaceholderHint() {
     </div>
   );
 });
-
-/* =========================================================
-   SEARCH BOX
-========================================================= */
 
 const SearchBox = memo(function SearchBox({
   mobile = false,
@@ -294,8 +266,9 @@ const SearchBox = memo(function SearchBox({
   return (
     <div
       ref={wrapperRef}
-      className={`relative w-full min-w-0 ${mobile ? "max-w-none" : "max-w-none flex-1"
-        }`}
+      className={`relative w-full min-w-0 ${
+        mobile ? "max-w-none" : "max-w-none flex-1"
+      }`}
     >
       <form onSubmit={handleSearchSubmit} className="w-full">
         <div className="flex h-11 w-full min-w-0 items-center overflow-hidden rounded-full border border-transparent bg-[var(--app-surface-secondary)] shadow-[0_2px_10px_rgba(15,23,42,0.07)] transition-[border-color] duration-150 focus-within:border-blue-500 dark:focus-within:border-blue-400 sm:h-12">
@@ -405,10 +378,6 @@ const SearchBox = memo(function SearchBox({
   );
 });
 
-/* =========================================================
-   NOTIFICATION HELPERS (pure => module level)
-========================================================= */
-
 const getId = (notification) =>
   notification?._id || notification?.id || notification?.notificationId;
 
@@ -448,8 +417,9 @@ const getNotificationDate = (notification) => {
 };
 
 const getNotificationIcon = (notification) => {
-  const type = `${notification?.type || ""} ${notification?.category || ""} ${notification?.title || ""
-    }`.toLowerCase();
+  const type = `${notification?.type || ""} ${notification?.category || ""} ${
+    notification?.title || ""
+  }`.toLowerCase();
 
   if (type.includes("birthday") || type.includes("party")) {
     return <Cake size={17} strokeWidth={2} />;
@@ -493,8 +463,9 @@ const getNotificationRoute = (notification) => {
   }
 
   // Fall back to the notification type
-  const type = `${notification?.type || ""} ${notification?.category || ""
-    }`.toLowerCase();
+  const type = `${notification?.type || ""} ${
+    notification?.category || ""
+  }`.toLowerCase();
 
   if (type.includes("corporate")) return "/corporate";
   if (type.includes("event")) return "/event";
@@ -511,12 +482,6 @@ const getNotificationRoute = (notification) => {
   // Unknown type: open the full notifications page
   return "/notification";
 };
-
-/* =========================================================
-   NOTIFICATION PANEL CONTENT
-   (shared by desktop dropdown + mobile dropdown; memoised so
-   typing in the search box never re-renders the list)
-========================================================= */
 
 const NotificationItem = memo(function NotificationItem({
   notification,
@@ -560,8 +525,9 @@ const NotificationItem = memo(function NotificationItem({
         onClick={() => onDelete(notification)}
         disabled={deleting}
         aria-label="Delete notification"
-        className={`flex shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 disabled:opacity-50 ${mobile ? "h-8 w-8" : "h-7 w-7"
-          }`}
+        className={`flex shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 disabled:opacity-50 ${
+          mobile ? "h-8 w-8" : "h-7 w-7"
+        }`}
       >
         <Trash2 size={mobile ? 15 : 14} />
       </button>
@@ -584,8 +550,9 @@ const NotificationPanelContent = memo(function NotificationPanelContent({
     <>
       {/* HEADER */}
       <div
-        className={`flex items-center justify-between border-b border-[var(--border-color)] px-4 py-3.5 ${mobile ? "shrink-0" : ""
-          }`}
+        className={`flex items-center justify-between border-b border-[var(--border-color)] px-4 py-3.5 ${
+          mobile ? "shrink-0" : ""
+        }`}
       >
         <div>
           <h3 className="text-[15px] font-bold text-[var(--text-primary)]">
@@ -621,8 +588,9 @@ const NotificationPanelContent = memo(function NotificationPanelContent({
       >
         {loading ? (
           <div
-            className={`flex items-center justify-center ${mobile ? "min-h-[160px]" : "min-h-[180px]"
-              }`}
+            className={`flex items-center justify-center ${
+              mobile ? "min-h-[160px]" : "min-h-[180px]"
+            }`}
           >
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-color)] border-t-blue-500" />
           </div>
@@ -643,8 +611,9 @@ const NotificationPanelContent = memo(function NotificationPanelContent({
           })
         ) : (
           <div
-            className={`flex flex-col items-center justify-center px-6 text-center ${mobile ? "min-h-[180px]" : "min-h-[200px]"
-              }`}
+            className={`flex flex-col items-center justify-center px-6 text-center ${
+              mobile ? "min-h-[180px]" : "min-h-[200px]"
+            }`}
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--app-surface-secondary)] text-[var(--text-muted)]">
               <Bell size={19} />
@@ -663,14 +632,16 @@ const NotificationPanelContent = memo(function NotificationPanelContent({
 
       {/* FOOTER */}
       <div
-        className={`border-t border-[var(--border-color)] p-2 ${mobile ? "shrink-0 bg-[var(--app-surface)]" : ""
-          }`}
+        className={`border-t border-[var(--border-color)] p-2 ${
+          mobile ? "shrink-0 bg-[var(--app-surface)]" : ""
+        }`}
       >
         <button
           type="button"
           onClick={onViewAll}
-          className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-3 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 ${mobile ? "py-3 text-[13px]" : "py-2.5 text-[12px]"
-            }`}
+          className={`flex w-full items-center justify-center gap-1.5 rounded-xl px-3 font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 ${
+            mobile ? "py-3 text-[13px]" : "py-2.5 text-[12px]"
+          }`}
         >
           View all notifications
           <ChevronRight size={15} />
@@ -679,10 +650,6 @@ const NotificationPanelContent = memo(function NotificationPanelContent({
     </>
   );
 });
-
-/* =========================================================
-   STATIC CLASS STRINGS (were rebuilt on every render)
-========================================================= */
 
 const NAV_ITEM_BASE =
   "flex h-11 shrink-0 items-center gap-2 rounded-full border border-transparent px-4 text-[14px] font-semibold text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]";
@@ -708,21 +675,13 @@ const MOBILE_LOGIN_CLASS = `${LOGIN_BUTTON_CLASS} !px-3.5 !py-1.5 sm:!px-4 sm:!p
 const BELL_BADGE_CLASS =
   "absolute right-1 top-1 flex min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white";
 
-/* tailwind v4 maps translate/rotate/scale utilities to their own CSS
-   properties, so those are what must be listed (not `transform`). */
 const BURGER_LINE =
   "absolute left-0 block h-[2px] w-full rounded-full transition-[translate,rotate,scale,opacity,background-color] duration-300 ease-in-out";
-
-/* =========================================================
-   NAVBAR
-========================================================= */
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  /* True when already inside a plan section: switching to another plan
-     replaces the history entry instead of pushing a new one. */
   const onPlanRoute = isPlanPath(location.pathname);
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -750,15 +709,12 @@ const Navbar = () => {
   const mobileMenuRef = useRef(null);
   const mobileToggleRef = useRef(null);
 
-  /* Search results are computed once per (deferred) query instead of on
-     every render, and typing stays responsive because the result list
-     is rendered at lower priority. */
   const deferredQuery = useDeferredValue(searchQuery);
 
   const searchResults = useMemo(
     () =>
       deferredQuery.trim() ? searchPlanner(deferredQuery, { limit: 7 }) : [],
-    [deferredQuery]
+    [deferredQuery],
   );
 
   const showSearchResults = searchFocused && searchQuery.trim().length > 0;
@@ -771,12 +727,11 @@ const Navbar = () => {
       setSearchFocused(false);
       setMobileOpen(false);
 
-      // Plan -> plan via search also replaces, so Back goes Home.
       navigate(item.route, {
         replace: onPlanRoute && isPlanPath(item.route),
       });
     },
-    [navigate, onPlanRoute]
+    [navigate, onPlanRoute],
   );
 
   const handleSearchSubmit = useCallback(
@@ -785,7 +740,6 @@ const Navbar = () => {
 
       if (!searchQuery.trim()) return;
 
-      // Fresh lookup so Enter never uses a stale deferred result.
       const firstResult = searchPlanner(searchQuery, { limit: 7 })[0];
 
       if (firstResult) {
@@ -795,7 +749,7 @@ const Navbar = () => {
 
       toast.error("No matching plans or services found.");
     },
-    [searchQuery, handleSearchSelect]
+    [searchQuery, handleSearchSelect],
   );
 
   const clearSearch = useCallback(() => {
@@ -812,10 +766,6 @@ const Navbar = () => {
   }, [profileImage]);
 
   const showProfileImage = Boolean(profileImage) && !profileImageFailed;
-
-  /* =========================================================
-     NOTIFICATIONS
-  ========================================================= */
 
   const refreshUnreadCount = async () => {
     try {
@@ -835,7 +785,6 @@ const Navbar = () => {
   };
 
   const fetchNotifications = async () => {
-    // Never request notification data while logged out.
     if (!user) {
       setNotifications([]);
       setUnreadCount(0);
@@ -862,7 +811,6 @@ const Navbar = () => {
   };
 
   const openNotifications = async () => {
-    // Extra protection against opening notification APIs while logged out.
     if (!user) return;
 
     const nextState = !notificationOpen;
@@ -875,9 +823,7 @@ const Navbar = () => {
       try {
         await markAllNotificationsAsRead();
         setUnreadCount(0);
-      } catch {
-        // Preserve existing behavior.
-      }
+      } catch {}
     }
   };
 
@@ -888,7 +834,7 @@ const Navbar = () => {
 
       navigate(getNotificationRoute(notification));
     },
-    [navigate]
+    [navigate],
   );
 
   const handleDeleteNotification = useCallback(async (notification) => {
@@ -902,7 +848,7 @@ const Navbar = () => {
       await deleteNotification(id);
 
       setNotifications((previous) =>
-        previous.filter((item) => getId(item) !== id)
+        previous.filter((item) => getId(item) !== id),
       );
 
       setUnreadCount((previous) => Math.max(0, previous - 1));
@@ -940,14 +886,6 @@ const Navbar = () => {
     setMobileOpen(false);
   }, []);
 
-  /* =========================================================
-     LIVE AUTH CHECK
-
-     Runs on mount AND on every route change. runProfileCheck()
-     always asks the API; its in-flight dedupe prevents duplicate
-     network calls when several triggers fire close together.
-  ========================================================= */
-
   useEffect(() => {
     let cancelled = false;
 
@@ -971,10 +909,7 @@ const Navbar = () => {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
-
-  /* LOGIN EVENT: window.dispatchEvent(new Event("userLogin")) */
 
   useEffect(() => {
     const handleUserLogin = async () => {
@@ -990,10 +925,7 @@ const Navbar = () => {
     window.addEventListener("userLogin", handleUserLogin);
 
     return () => window.removeEventListener("userLogin", handleUserLogin);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /* RE-CHECK WHEN THE TAB REGAINS FOCUS */
 
   useEffect(() => {
     const handleFocus = async () => {
@@ -1004,10 +936,7 @@ const Navbar = () => {
     window.addEventListener("focus", handleFocus);
 
     return () => window.removeEventListener("focus", handleFocus);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /* CLEAR NOTIFICATIONS WHEN USER IS LOGGED OUT */
 
   useEffect(() => {
     if (!user) {
@@ -1016,8 +945,6 @@ const Navbar = () => {
       setNotificationOpen(false);
     }
   }, [user]);
-
-  /* OUTSIDE CLICK */
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -1053,8 +980,6 @@ const Navbar = () => {
     };
   }, [mobileOpen, notificationOpen]);
 
-  /* ESCAPE */
-
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key !== "Escape") return;
@@ -1070,8 +995,6 @@ const Navbar = () => {
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
-
-  /* MOBILE BODY SCROLL */
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -1107,10 +1030,6 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-[100] w-full border-b border-[var(--border-color)] bg-[var(--app-surface)] text-[var(--text-primary)] shadow-[0_1px_10px_rgba(15,23,42,0.04)]">
-      {/* ===================================================
-          DESKTOP HEADER
-      =================================================== */}
-
       <div className="mx-auto hidden min-h-[76px] w-full max-w-[1800px] items-center gap-4 px-5 lg:flex lg:px-7 xl:gap-5 xl:px-9 2xl:px-10">
         {/* LOGO */}
 
@@ -1121,7 +1040,7 @@ const Navbar = () => {
         >
           <div className="flex h-[52px] w-[205px] items-center xl:h-[54px] xl:w-[220px] 2xl:w-[235px]">
             <img
-              src="/Service-Planner/Service_Planner_Logo.png"
+              src="/Service_Planner_Logo.png"
               alt="Service Planner"
               className="block h-full w-full object-contain object-left"
               draggable="false"
@@ -1229,16 +1148,8 @@ const Navbar = () => {
         )}
       </div>
 
-      {/* =====================================================
-          TABLET / MOBILE HEADER
-      ===================================================== */}
-
       <div className="mx-auto flex w-full max-w-[900px] flex-col px-3 py-2.5 sm:px-5 sm:py-3 lg:hidden">
-        {/* TOP ROW */}
-
         <div className="flex min-h-[52px] w-full items-center gap-2 sm:min-h-[58px] sm:gap-3">
-          {/* LOGO */}
-
           <Link
             to="/"
             onClick={closeMenu}
@@ -1246,7 +1157,7 @@ const Navbar = () => {
           >
             <div className="flex h-[42px] w-[138px] items-center sm:h-[48px] sm:w-[170px] md:h-[52px] md:w-[190px]">
               <img
-                src="/Service-Planner/Service_Planner_Logo.png"
+                src="/Service_Planner_Logo.png"
                 alt="Service Planner"
                 className="block h-full w-full object-contain object-left"
                 draggable="false"
@@ -1257,15 +1168,11 @@ const Navbar = () => {
           </Link>
 
           <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
-            {/* LOGIN (shown in navbar only when logged out) */}
-
             {!user && (
               <Link to="/login" className={MOBILE_LOGIN_CLASS}>
                 Login
               </Link>
             )}
-
-            {/* NOTIFICATION */}
 
             {user && (
               <div ref={mobileNotificationRef}>
@@ -1285,14 +1192,13 @@ const Navbar = () => {
                   )}
                 </button>
 
-                {/* Always mounted so it can animate open/closed.
-                    Anchored to the sticky <header>. */}
                 <div
                   aria-hidden={!notificationOpen}
-                  className={`absolute left-3 right-3 top-full z-[220] mt-2 flex max-h-[min(56dvh,400px)] origin-top flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--app-surface)] shadow-[0_20px_55px_rgba(15,23,42,0.18)] transition-[opacity,transform,visibility] duration-200 ease-out sm:left-auto sm:right-5 sm:w-[390px] ${notificationOpen
+                  className={`absolute left-3 right-3 top-full z-[220] mt-2 flex max-h-[min(56dvh,400px)] origin-top flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--app-surface)] shadow-[0_20px_55px_rgba(15,23,42,0.18)] transition-[opacity,transform,visibility] duration-200 ease-out sm:left-auto sm:right-5 sm:w-[390px] ${
+                    notificationOpen
                       ? "visible translate-y-0 scale-100 opacity-100"
                       : "pointer-events-none invisible -translate-y-2 scale-[0.98] opacity-0"
-                    }`}
+                  }`}
                 >
                   <NotificationPanelContent mobile {...panelProps} />
                 </div>
@@ -1314,24 +1220,27 @@ const Navbar = () => {
                 className="relative block h-[18px] w-[22px]"
               >
                 <span
-                  className={`${BURGER_LINE} top-[3px] ${mobileOpen
+                  className={`${BURGER_LINE} top-[3px] ${
+                    mobileOpen
                       ? "translate-y-[5px] rotate-45 bg-red-500"
                       : "bg-[var(--text-primary)]"
-                    }`}
+                  }`}
                 />
 
                 <span
-                  className={`${BURGER_LINE} top-[8px] ${mobileOpen
+                  className={`${BURGER_LINE} top-[8px] ${
+                    mobileOpen
                       ? "scale-x-0 bg-red-500 opacity-0"
                       : "bg-[var(--text-primary)] opacity-100"
-                    }`}
+                  }`}
                 />
 
                 <span
-                  className={`${BURGER_LINE} top-[13px] ${mobileOpen
+                  className={`${BURGER_LINE} top-[13px] ${
+                    mobileOpen
                       ? "-translate-y-[5px] -rotate-45 bg-red-500"
                       : "bg-[var(--text-primary)]"
-                    }`}
+                  }`}
                 />
               </span>
             </button>
@@ -1345,17 +1254,14 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* =====================================================
-          MOBILE / TABLET MENU
-      ===================================================== */}
-
       <div
         ref={mobileMenuRef}
         aria-hidden={!mobileOpen}
-        className={`grid border-[var(--border-color)] bg-[var(--app-surface)] transition-[grid-template-rows,opacity,visibility] duration-300 ease-in-out lg:hidden ${mobileOpen
+        className={`grid border-[var(--border-color)] bg-[var(--app-surface)] transition-[grid-template-rows,opacity,visibility] duration-300 ease-in-out lg:hidden ${
+          mobileOpen
             ? "visible grid-rows-[1fr] border-t opacity-100"
             : "pointer-events-none invisible grid-rows-[0fr] border-t-0 opacity-0"
-          }`}
+        }`}
       >
         <div className="min-h-0 overflow-hidden">
           <div className="mx-auto flex max-h-[calc(100vh-76px)] flex-col overflow-y-auto px-4 pb-5 pt-4 sm:px-5">
@@ -1369,7 +1275,6 @@ const Navbar = () => {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-500 dark:bg-emerald-500/10">
                   <Plane size={18} />
                 </span>
-
                 Travel
               </Link>
 
@@ -1382,7 +1287,6 @@ const Navbar = () => {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-pink-50 text-pink-500 dark:bg-pink-500/10">
                   <Cake size={18} />
                 </span>
-
                 Birthday
               </Link>
 
@@ -1395,7 +1299,6 @@ const Navbar = () => {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-50 text-cyan-500 dark:bg-cyan-500/10">
                   <CalendarDays size={18} />
                 </span>
-
                 Event
               </Link>
 
@@ -1408,7 +1311,6 @@ const Navbar = () => {
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-500 dark:bg-orange-500/10">
                   <Headphones size={18} />
                 </span>
-
                 Customer Support
               </Link>
             </div>

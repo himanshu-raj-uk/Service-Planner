@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Sparkles, Sun } from "lucide-react";
 
 const THEME_KEY = "theme";
 
@@ -35,26 +35,16 @@ const ThemeToggle = () => {
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((currentTheme) =>
-      currentTheme === "dark" ? "light" : "dark",
-    );
+    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
   };
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={
-        isDark
-          ? "Switch to light mode"
-          : "Switch to dark mode"
-      }
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={isDark}
-      title={
-        isDark
-          ? "Switch to light mode"
-          : "Switch to dark mode"
-      }
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       className={`
         fixed
         left-3
@@ -62,8 +52,6 @@ const ThemeToggle = () => {
         z-[200]
 
         flex
-        h-10
-        min-w-[94px]
         items-center
         justify-center
         gap-2
@@ -77,54 +65,54 @@ const ThemeToggle = () => {
         font-semibold
         tracking-wide
 
-        transition-all
-        duration-300
-        ease-out
+        transition-[width,height,background-color,border-color,color,box-shadow,transform]
+        duration-500
+        ease-[cubic-bezier(0.34,1.56,0.64,1)]
 
         active:scale-[0.97]
 
         sm:left-[18px]
         sm:bottom-[18px]
-        sm:h-[42px]
-        sm:min-w-[102px]
-
-        lg:h-11
-        lg:min-w-[108px]
 
         ${
           isDark
             ? `
+              h-11
+              w-[112px]
+
               border-slate-700/90
               bg-slate-900
-              text-blue-400
+              text-indigo-300
 
               shadow-md
               shadow-black/25
 
-              hover:border-blue-500
-              hover:bg-blue-600
+              hover:border-indigo-500
+              hover:bg-indigo-600
               hover:text-white
               hover:shadow-lg
-              hover:shadow-blue-500/25
+              hover:shadow-indigo-500/25
             `
             : `
+              h-9
+              w-[88px]
+
               border-gray-200
               bg-white
-              text-red-500
+              text-amber-500
 
               shadow-md
               shadow-gray-900/10
 
-              hover:border-red-400
-              hover:bg-red-500
+              hover:border-amber-400
+              hover:bg-amber-500
               hover:text-white
               hover:shadow-lg
-              hover:shadow-red-500/25
+              hover:shadow-amber-500/25
             `
         }
       `}
     >
-      {/* Theme icon */}
       <span
         className={`
           flex
@@ -138,35 +126,24 @@ const ThemeToggle = () => {
           duration-300
           ease-out
 
-          ${
-            isDark
-              ? "rotate-0 scale-100"
-              : "rotate-[90deg] scale-100"
-          }
+          ${isDark ? "rotate-0 scale-100" : "rotate-[90deg] scale-100"}
         `}
       >
         {isDark ? (
-          <Moon
+          <Sparkles
             size={18}
             strokeWidth={2.3}
-            className="
-              transition-all
-              duration-300
-            "
+            className="transition-all duration-300"
           />
         ) : (
           <Sun
             size={18}
             strokeWidth={2.3}
-            className="
-              transition-all
-              duration-300
-            "
+            className="transition-all duration-300"
           />
         )}
       </span>
 
-      {/* State */}
       <span
         className="
           leading-none
