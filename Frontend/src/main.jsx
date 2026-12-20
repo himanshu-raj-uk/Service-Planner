@@ -10,12 +10,12 @@ const redirect = sessionStorage.getItem("redirect");
 
 if (redirect) {
   sessionStorage.removeItem("redirect");
-  window.history.replaceState(null, "", `/Service-Planner${redirect}`);
+  window.history.replaceState(null, "", redirect);
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ""}>
-    <BrowserRouter basename="/Service-Planner">
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </GoogleOAuthProvider>,
